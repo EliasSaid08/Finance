@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Manager Pro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="logo">
+                        <i class="fas fa-chart-line"></i>
+                        <h1>Spark <span>Finance</span></h1>
+                    </div>
+                    <p class="login-subtitle">Gestión financiera profesional</p>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" placeholder="Usuario" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Contraseña" required>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                    <p class="login-note"></p>
+                    <p class="error-message" id="loginError">Credenciales incorrectas</p>
+                </form>
+                
+                <div class="login-footer">
+                    <p>© 2025 SparkDev.
+                         Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+<div class="app-container" id="mainApp">
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo">
+                <i class="fas fa-chart-line"></i>
+                <h2>Spark
+                    <span> Finance
+                    </span></h2>
+            </div>
+        </div>
+    </nav>
+
+      <!-- Mobile Bottom Navigation -->
+        <div class="mobile-nav">
+            <a href="#" data-section="dashboard" class="mobile-nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="#" data-section="new-transaction" class="mobile-nav-item" onclick="showNewTransactionModal()">
+                <i class="fas fa-plus-circle"></i>
+                <span>Agregar</span>
+            </a>
+            <a href="#" data-section="charts" class="mobile-nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Gráficos</span>
+            </a>
+            <a href="#" data-section="transactions" class="mobile-nav-item">
+                <i class="fas fa-list"></i>
+                <span>Transacciones</span>
+            </a>
+        </div>        
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-user">
+                        <div class="user-avatar large">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-details">
+                            <h3 id="sidebarUser">Administrador</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-menu">
+                    <div class="menu-section">
+                        <h4>Navegación</h4>
+                        <a href="#" onclick="scrollToSection('dashboard')" class="menu-item active">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="#" onclick="scrollToSection('charts')" class="menu-item">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Análisis</span>
+                        </a>
+                        <a href="#" onclick="scrollToSection('transactions')" class="menu-item">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Transacciones</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <h4>Acciones</h4>
+                        <a href="#" onclick="showNewTransactionModal()" class="menu-item">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nueva Transacción</span>
+                        </a>
+                        <a href="#" onclick="showReportModal()" class="menu-item">
+                            <i class="fas fa-file-export"></i>
+                            <span>Generar Reporte</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <h4>Configuración</h4>
+                        <a href="#" onclick="showSettings()" class="menu-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Ajustes</span>
+                        </a>
+                        <a href="#" onclick="showCategoriesModal()" class="menu-item">
+                            <i class="fas fa-tags"></i>
+                            <span>Categorías</span>
+                        </a>
+                    </div>
+                    
+                    <div class="sidebar-footer">
+                        <button class="btn-logout" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area" id="contentArea">
+                <!-- Quick Stats -->
+                <div class="quick-stats" id="dashboard">
+                    <div class="stat-card primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Balance Total</h3>
+                            <div class="stat-value" id="totalBalance">$0.00</div>
+                            <div class="stat-trend positive">
+                                <i class="fas fa-arrow-up"></i> 12% vs mes anterior
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card success">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Ingresos</h3>
+                            <div class="stat-value" id="totalIncome">$0.00</div>
+                            <div class="stat-period">Este mes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card danger">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Gastos</h3>
+                            <div class="stat-value" id="totalExpense">$0.00</div>
+                            <div class="stat-period">Este mes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card info">
+                        <div class="stat-icon">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Ahorro</h3>
+                            <div class="stat-value" id="totalSavings">$0.00</div>
+                            <div class="stat-percentage">30% de ingresos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="section" id="charts">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Análisis Financiero</h2>
+                        <div class="section-actions">
+                            <select id="periodFilter" class="select-control" onchange="updateCharts()">
+                                <option value="week">Semanal</option>
+                                <option value="month" selected>Mensual</option>
+                                <option value="quarter">Trimestral</option>
+                                <option value="year">Anual</option>
+                            </select>
+                            <select id="chartType" class="select-control" onchange="updateCharts()">
+                                <option value="bar">Barras</option>
+                                <option value="line" selected>Líneas</option>
+                                <option value="pie">Circular</option>
+                                <option value="doughnut">Dona</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Ingresos vs Gastos</h3>
+                                <span class="chart-badge">Actualizado hoy</span>
+                            </div>
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Distribución por Categoría</h3>
+                            </div>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="section" id="transactions">
+                    <div class="section-header">
+                        <h2><i class="fas fa-history"></i> Transacciones Recientes</h2>
+                        <button class="btn-primary" onclick="showNewTransactionModal()">
+                            <i class="fas fa-plus"></i> Nueva Transacción
+                        </button>
+                    </div>
+                    
+                    <div class="transactions-card">
+                        <div class="table-responsive">
+                            <table class="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th>Categoría</th>
+                                        <th>Monto</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">Cargando transacciones...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="table-footer">
+                            <div class="table-summary">
+                                <span>Mostrando <span id="transactionCount">0</span> transacciones</span>
+                            </div>
+                            <div class="table-pagination">
+                                <button class="btn-pagination"><i class="fas fa-chevron-left"></i></button>
+                                <span class="page-info">Página 1 de 1</span>
+                                <button class="btn-pagination"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeAllModals()"></div>
+
+    <!-- New Transaction Modal -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Nueva Transacción</h2>
+                <button class="modal-close" onclick="closeTransactionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="transactionForm" class="modal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-exchange-alt"></i> Tipo de Transacción</label>
+                        <div class="type-selector">
+                            <button type="button" class="type-btn active" data-type="income" onclick="selectType('income')">
+                                <i class="fas fa-arrow-down"></i> Ingreso
+                            </button>
+                            <button type="button" class="type-btn" data-type="expense" onclick="selectType('expense')">
+                                <i class="fas fa-arrow-up"></i> Gasto
+                            </button>
+                        </div>
+                        <input type="hidden" id="transactionType" value="income">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> Monto</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <input type="number" id="amount" step="0.01" min="0" placeholder="0.00" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Fecha</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="date" id="date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Categoría</label>
+                        <select id="category" class="select-control">
+                            <option value="salary">Salario</option>
+                            <option value="freelance">Freelance</option>
+                            <option value="investment">Inversión</option>
+                            <option value="food">Comida</option>
+                            <option value="transport">Transporte</option>
+                            <option value="housing">Vivienda</option>
+                            <option value="entertainment">Entretenimiento</option>
+                            <option value="health">Salud</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Descripción</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-file-alt"></i>
+                        <input type="text" id="description" placeholder="Descripción detallada..." required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-sticky-note"></i> Notas Adicionales (Opcional)</label>
+                    <textarea id="notes" rows="3" placeholder="Notas adicionales..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeTransactionModal()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Guardar Transacción
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal -->
+    <div class="modal" id="editTransactionModal">
+        <div class="modal-content">
+            <!-- Contenido similar al modal de nueva transacción pero para editar -->
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Configuración</h2>
+                <button class="modal-close" onclick="closeSettings()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="settings-tabs">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="openSettingsTab('supabase')">Supabase</button>
+                    <button class="tab-btn" onclick="openSettingsTab('user')">Usuario</button>
+                    <button class="tab-btn" onclick="openSettingsTab('categories')">Categorías</button>
+                </div>
+                
+                <div class="tab-content active" id="supabaseTab">
+                    <div class="settings-section">
+                        <h3><i class="fas fa-database"></i> Configuración de Base de Datos</h3>
+                        <div class="form-group">
+                            <label>Supabase URL</label>
+                            <input type="text" id="supabaseUrl" class="form-control" 
+                                   value="https://idacznuubgnkvvcnjaim.supabase.co">
+                            <p class="form-help">URL de tu proyecto Supabase</p>
+                        </div>
+                        <div class="form-group">
+                            <label>Supabase Anon Key</label>
+                            <input type="text" id="supabaseKey" class="form-control" 
+                                   value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkYWN6bnV1Ymdua3Z2Y25qYWltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY1NDUyMzgsImV4cCI6MjA4MjEyMTIzOH0.-qYT9kglj1lLCYjCo1R7UCKB58qHl1nqnPaVGpIlmew">
+                            <p class="form-help">Clave pública de acceso anónimo</p>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn-primary" onclick="saveSupabaseConfig()">
+                                <i class="fas fa-save"></i> Guardar Configuración
+                            </button>
+                            <button class="btn-secondary" onclick="testSupabaseConnection()">
+                                <i class="fas fa-plug"></i> Probar Conexión
+                            </button>
+                        </div>
+                        <div id="supabaseStatus" class="status-message"></div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="userTab">
+                    <div class="settings-section">
+                        <h3><i class="fas fa-user-cog"></i> Configuración de Usuario</h3>
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label>Nombre de Usuario</label>
+                                <input type="text" id="newUsername" class="form-control" placeholder="Nuevo nombre de usuario">
+                            </div>
+                            <div class="form-group">
+                                <label>Nueva Contraseña</label>
+                                <input type="password" id="newPassword" class="form-control" placeholder="Nueva contraseña">
+                            </div>
+                            <div class="form-group">
+                                <label>Confirmar Contraseña</label>
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="Confirmar contraseña">
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-key"></i> Actualizar Credenciales
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
